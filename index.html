@@ -1,0 +1,1046 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>استفسارات الضمان الاختياري</title>
+  <style>
+    /* 1. Global & Typography */
+    :root {
+      --bg-color: #0d1117;
+      --card-bg: #161b22;
+      --q-color: #79c0ff; /* لون السؤال - أزرق فاتح */
+      --a-color: #c9d1d9; /* لون الجواب - رمادي فاتح */
+      --q-bg: #21262d; 
+      --a-bg: #1c2128;
+      --btn-bg: #238636;
+      --btn-hover-bg: #2ea043;
+      --link-color: #58a6ff;
+    }
+    body {
+      font-family: 'Tajawal', Arial, sans-serif;
+      background: var(--bg-color);
+      color: var(--a-color);
+      margin: 0;
+      padding: 20px 0;
+      line-height: 1.6;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 15px;
+    }
+
+    /* 2. Header & Search */
+    h1 {
+      /* العنوان بدون رمز الدولار */
+      color: var(--q-color);
+      text-align: center;
+      margin-bottom: 20px;
+      border-bottom: 2px solid var(--q-bg);
+      padding-bottom: 10px;
+      font-size: 32px;
+    }
+    #searchBox {
+      margin-bottom: 30px;
+    }
+    #searchInput {
+      width: 100%;
+      padding: 15px 20px;
+      border-radius: 12px;
+      border: 1px solid var(--q-bg);
+      background: var(--card-bg);
+      color: var(--a-color);
+      font-size: 18px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.5);
+      transition: border-color 0.3s;
+    }
+    #searchInput:focus {
+      border-color: var(--q-color);
+      outline: none;
+    }
+
+    /* 3. Q&A Cards */
+    .qa-item {
+      margin-bottom: 25px;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      border: 1px solid #30363d;
+      transition: transform 0.2s, box-shadow 0.2s;
+      scroll-margin-top: 100px; /* لضمان ظهور السؤال بشكل جيد عند الربط العميق */
+    }
+    .qa-item.highlight {
+      border-color: #f7b247; /* لون مميز للسؤال الذي تم الوصول إليه عبر رابط */
+      box-shadow: 0 0 15px rgba(247, 178, 71, 0.5);
+      animation: highlight-fade 3s ease-out;
+    }
+
+    /* السؤال */
+    .question {
+      background: var(--q-bg);
+      color: var(--q-color);
+      padding: 15px 20px;
+      font-weight: bold;
+      font-size: 18px;
+      border-bottom: 1px solid #30363d;
+    }
+    /* الجواب */
+    .answer {
+      background: var(--a-bg);
+      color: var(--a-color);
+      padding: 15px 20px;
+      font-size: 16px;
+    }
+    .answer a {
+      color: var(--link-color);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .answer a:hover {
+      text-decoration: underline;
+    }
+    .answer ul, .answer ol {
+      padding-right: 20px;
+      margin-top: 10px;
+    }
+
+    /* 4. Action Buttons */
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 15px;
+      padding-top: 10px;
+      border-top: 1px dashed #30363d;
+    }
+    .action-btn {
+      padding: 8px 15px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+    .copy-btn {
+      background: #39a6ff;
+      color: var(--bg-color);
+    }
+    .copy-btn:hover {
+      background: #58b6ff;
+    }
+    .share-btn {
+      background: #7058ff;
+      color: var(--bg-color);
+    }
+    .share-btn:hover {
+      background: #8e7bff;
+    }
+
+    /* 5. Utility & Animation */
+    .note-section {
+      text-align: center;
+      margin-top: 40px;
+      padding-top: 20px;
+      border-top: 1px solid #30363d;
+    }
+    @keyframes highlight-fade {
+      0% {box-shadow: 0 0 20px rgba(247, 178, 71, 0.8);}
+      50% {box-shadow: 0 0 20px rgba(247, 178, 71, 0.8);}
+      100% {box-shadow: 0 4px 12px rgba(0,0,0,0.3);}
+    }
+    .hidden {
+      display: none;
+    }
+    /* تنسيق خاص بالعداد */
+    #visitCounter {
+        text-align: center; 
+        margin-top: 25px; 
+        padding: 10px; 
+        border-top: 1px solid #30363d;
+    }
+    #visitCounter p {
+        font-size: 14px; 
+        color: #7f8c8d;
+        margin-bottom: 5px;
+    }
+    #counterContainer {
+        font-size: 24px; 
+        font-weight: bold; 
+        color: #22c55e;
+        /* لضمان ظهور العداد المصمم كصورة */
+        display: inline-block;
+        padding-top: 10px; 
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>استفسارات الضمان الاختياري</h1>
+
+    <div id="searchBox">
+      <input type="text" id="searchInput" placeholder="ابحث عن سؤال أو كلمة مفتاحية..." />
+    </div>
+
+    <div id="qaContainer">
+      <div class="qa-item" id="q1" data-search-text="ما هي شروط الانضمام إلى التقاعد والضمان الاختياري؟">
+        <div class="question">السؤال 1: ما هي شروط الانضمام إلى التقاعد والضمان الاختياري؟</div>
+        <div class="answer">
+          <p><strong>الجواب:</strong></p>
+          <ol>
+            <li>أن يكون المشترك سليمًا صحيًا (قادر على العمل).</li>
+            <li>لا يستلم راتبًا من الدولة بجميع أنواعه، باستثناء الحصة التقاعدية لذوي الشهداء.</li>
+            <li>العمر من 15 إلى 50 سنة، ويُستثنى من شرط العمر في حال وجود خدمة لا تقل عن 3 سنوات وظيفية مدنية أو خدمة مضمونة.</li>
+            <li>أن يكون عراقياً.</li>
+          </ol>
+          <div class="actions">
+            <button class="action-btn copy-btn" data-qid="1">نسخ السؤال والجواب</button>
+            <a href="#" class="action-btn share-btn" data-qid="1">اضغط هنا للمشاركة كرابط</a>
+          </div>
+        </div>
+      </div>
+      
+      <div class="qa-item" id="q2" data-search-text="كيفية الاشتراك وما هي طريقة الدفع؟">
+        <div class="question">السؤال 2: كيفية الاشتراك وما هي طريقة الدفع؟</div>
+        <div class="answer">
+          <p><strong>الجواب:</strong></p>
+          <p>التقديم إلكترونيًا عن طريق موقع المنظومة.</p>
+          <p>الدفع أيضًا إلكتروني عن طريق بطاقات الدفع الإلكتروني.</p>
+          <p>طريقة الاشتراك في الضمان الاختياري: <a href="https://www.facebook.com/share/v/19S3FiEaPF/" target="_blank">اضغط هنا</a></p>
+          <p>رابط التقديم على الضمان الاختياري: <a href="https://www.user.rss.gov.iq/login" target="_blank">اضغط هنا</a></p>
+          <p>طريقة دفع الاشتراك التقاعد الاختياري: <a href="https://www.facebook.com/share/r/1A9cQZbCFM/" target="_blank">اضغط هنا</a></p>
+          <p>كيفية أضافة معلومات البطاقة الدفع: <a href="https://www.facebook.com/share/v/16e9YUmjBR/" target="_blank">اضغط هنا</a></p>
+          <div class="actions">
+            <button class="action-btn copy-btn" data-qid="2">نسخ السؤال والجواب</button>
+            <a href="#" class="action-btn share-btn" data-qid="2">اضغط هنا للمشاركة كرابط</a>
+          </div>
+        </div>
+      </div>
+      
+      <div class="qa-item" id="q3" data-search-text="عند دفع الاشتراك ما هو الضمان لحقوقي؟">
+        <div class="question">السؤال 3: عند دفع الاشتراك ما هو الضمان لحقوقي؟</div>
+        <div class="answer">
+          <p><strong>الجواب:</strong> يوجد وصل بعد كل عملية دفع يحتوي على جميع المعلومات المهمة.</p>
+          <div class="actions">
+            <button class="action-btn copy-btn" data-qid="3">نسخ السؤال والجواب</button>
+            <a href="#" class="action-btn share-btn" data-qid="3">اضغط هنا للمشاركة كرابط</a>
+          </div>
+        </div>
+      </div>
+      
+      <div class="qa-item" id="q4" data-search-text="ما هي متطلبات التقديم؟">
+        <div class="question">السؤال 4: ما هي متطلبات التقديم؟</div>
+        <div class="answer">
+          <p><strong>الجواب:</strong></p>
+          <ul>
+            <li>صورة شخصية.</li>
+            <li>صورة البطاقة الوطنية (وجه + ظهر).</li>
+            <li>معلومات السكن والتفاصيل البسيطة.</li>
+          </ul>
+          <div class="actions">
+            <button class="action-btn copy-btn" data-qid="4">نسخ السؤال والجواب</button>
+            <a href="#" class="action-btn share-btn" data-qid="4">اضغط هنا للمشاركة كرابط</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="qa-item" id="q5" data-search-text="ما هي فئات الاشتراك؟">
+        <div class="question">السؤال 5: ما هي فئات الاشتراك؟</div>
+        <div class="answer">
+          <p><strong>الجواب:</strong> يوجد 15 فئة (أجور) تمثل الدخل الشهري، يدفع المشترك 5% من الفئة المختارة، والدولة تساهم بـ 15%.</p>
+          <p>رابط فئات الاشتراك: <a href="https://drive.google.com/file/d/1hHNrijHkCNoxCNfdCQmFUuBz8rzqbu4J/view?usp=drivesdk" target="_blank">اضغط هنا</a></p>
+          <div class="actions">
+            <button class="action-btn copy-btn" data-qid="5">نسخ السؤال والجواب</button>
+            <a href="#" class="action-btn share-btn" data-qid="5">اضغط هنا للمشاركة كرابط</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="qa-item" id="q6" data-search-text="كيف أختار فئة الاشتراك؟">
+        <div class="question">السؤال 6: كيف أختار فئة الاشتراك؟</div>
+        <div class="answer">
+          <p><strong>الجواب:</strong> الراتب التقاعدي يُحسب فقط على متوسط الأجر لآخر 5 سنوات. الأفضل أن تبدأ بفئة قليلة وتغيرها تدريجيًا مع مرور الوقت حتى تصل إلى سن التقاعد.</p>
+          <div class="actions">
+            <button class="action-btn copy-btn" data-qid="6">نسخ السؤال والجواب</button>
+            <a href="#" class="action-btn share-btn" data-qid="6">اضغط هنا للمشاركة كرابط</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="qa-item" id="q7" data-search-text="متى يحق لي تغيير فئة الاشتراك؟">
+        <div class="question">السؤال 7: متى يحق لي تغيير فئة الاشتراك؟</div>
+        <div class="answer">
+          <p><strong>الجواب:</strong> يحق تغيير فئة الاشتراك بعد مرور 12 شهرًا من الدفع، ويكون التغيير بالتدرج من الفئة الأولى إلى الثانية وهكذا.</p>
+          <div class="actions">
+            <button class="action-btn copy-btn" data-qid="7">نسخ السؤال والجواب</button>
+            <a href="#" class="action-btn share-btn" data-qid="7">اضغط هنا للمشاركة كرابط</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="qa-item" id="q8" data-search-text="قدّمت ولم أسدد بعد، هل يمكنني تغيير الفئة؟">
+        <div class="question">السؤال 8: قدّمت ولم أسدد بعد، هل يمكنني تغيير الفئة؟</div>
+        <div class="answer">
+          <p><strong>الجواب:</strong> نعم، عن طريق مراسلة صفحة المنظومة: <a href="https://www.facebook.com/share/18yT12fHQZ/" target="_blank">اضغط هنا</a></p>
+          <div class="actions">
+            <button class="action-btn copy-btn" data-qid="8">نسخ السؤال والجواب</button>
+            <a href="#" class="action-btn share-btn" data-qid="8">اضغط هنا للمشاركة كرابط</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="qa-item" id="q9" data-search-text="اشتركت بفئة عالية ودَفعت، هل يمكنني النزول بالفئات؟">
+        <div class="question">السؤال 9: اشتركت بفئة عالية ودَفعت، هل يمكنني النزول بالفئات؟</div>
+        <div class="answer">
+          <p><strong>الجواب:</strong> لا.</p>
+          <div class="actions">
+            <button class="action-btn copy-btn" data-qid="9">نسخ السؤال والجواب</button>
+            <a href="#" class="action-btn share-btn" data-qid="9">اضغط هنا للمشاركة كرابط</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="qa-item" id="q10" data-search-text="كيفية حذف أو إلغاء الاشتراك بالضمان الاختياري؟">
+        <div class="question">السؤال 10: كيفية حذف أو إلغاء الاشتراك بالضمان الاختياري؟</div>
+        <div class="answer">
+          <p><strong>الجواب:</strong> تترك الحساب 12 شهرًا بدون دفع، ثم تتواصل مع صفحة المنظومة لحذف الحساب.</p>
+          <div class="actions">
+            <button class="action-btn copy-btn" data-qid="10">نسخ السؤال والجواب</button>
+            <a href="#" class="action-btn share-btn" data-qid="10">اضغط هنا للمشاركة كرابط</a>
+          </div>
+        </div>
+      </div>
+      
+      <div class="qa-item" id="q11" data-search-text="ما هو مصير الأشهر التي تم دفعها إذا حُذف الحساب؟">
+        <div class="question">السؤال 11: ما هو مصير الأشهر التي تم دفعها إذا حُذف الحساب؟</div>
+        <div class="answer">
+          <p><strong>الجواب:</strong> كل شهر مدفوع يُحتسب خدمة لك. عند التوظيف في القطاع الحكومي تستفيد من الخدمة. عند العمل في شركة يمكنك إكمال الخدمة.</p>
+          <div class="actions">
+            <button class="action-btn copy-btn" data-qid="11">نسخ السؤال والجواب</button>
+            <a href="#" class="action-btn share-btn" data-qid="11">اضغط هنا للمشاركة كرابط</a>
+          </div>
+        </div>
+      </div>
+      
+      <div class="qa-item" id="q12" data-search-text="إذا حذفت الحساب وكنت قد دفعت اشتراكًا وأردت العودة، ماذا أفعل؟">
+        <div class="question">السؤال 12: إذا حذفت الحساب وكنت قد دفعت اشتراكًا وأردت العودة، ماذا أفعل؟</div>
+        <div class="answer">
+          <p><strong>الجواب:</strong> عند التقديم من جديد، وعند الوصول إلى حقل (هل لديك خدمة مضمونة؟) تختار "نعم" وتدخل رقم الضمان الموجود في وصل الدفع، وبذلك يتم دمج الخدمة السابقة إلكترونيًا.</p>
+          <div class="actions">
+            <button class="action-btn copy-btn" data-qid="12">نسخ السؤال والجواب</button>
+            <a href="#" class="action-btn share-btn" data-qid="12">اضغط هنا للمشاركة كرابط</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="qa-item" id="q13" data-search-text="عندي خدمة بالضمان، أريد سحبها، ما هي الشروط؟">
+        <div class="question">السؤال 13: عندي خدمة بالضمان، أريد سحبها، ما هي الشروط؟</div>
+        <div class="answer">
+          <p><strong>الجواب:</strong> بالقانون الجديد يمكن سحب الرصيد في الحالات التالية:</p>
+          <ol>
+            <li>إذا بلغ العامل 55 عامًا.</li>
+            <li>إذا استقالت العاملة بسبب الزواج أو الإنجاب.</li>
+            <li>إذا غادر البلاد بشكل نهائي.</li>
+          </ol>
+          <div class="actions">
+            <button class="action-btn copy-btn" data-qid="13">نسخ السؤال والجواب</button>
+            <a href="#" class="action-btn share-btn" data-qid="13">اضغط هنا للمشاركة كرابط</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="qa-item" id="q14" data-search-text="إذا سحبت رصيدي من الضمان، كم يعطوني؟">
+        <div class="question">السؤال 14: إذا سحبت رصيدي من الضمان، كم يعطوني؟</div>
+        <div class="answer">
+          <p><strong>الجواب:</strong> يمنح مكافأة نقدية إجمالية دفعة واحدة، تُحسب كالآتي: متوسط الأجر الشهري × عدد أشهر الخدمة ÷ 12. مثال اذا عندك رصيد بالضمان 1.000.000 من تجي تسحبه يطلع بحدود ال 250.000.</p>
+          <div class="actions">
+            <button class="action-btn copy-btn" data-qid="14">نسخ السؤال والجواب</button>
+            <a href="#" class="action-btn share-btn" data-qid="14">اضغط هنا للمشاركة كرابط</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="qa-item" id="q15" data-search-text="إذا سحبت رصيدي من الضمان ثم تعينت بالدولة، هل يمكنني إرجاع الرصيد؟">
+        <div class="question">السؤال 15: إذا سحبت رصيدي من الضمان ثم تعينت بالدولة، هل يمكنني إرجاع الرصيد؟</div>
+        <div class="answer">
+          <p><strong>الجواب:</strong> لا.</p>
+          <div class="actions">
+            <button class="action-btn copy-btn" data-qid="15">نسخ السؤال والجواب</button>
+            <a href="#" class="action-btn share-btn" data-qid="15">اضغط هنا للمشاركة كرابط</a>
+          </div>
+        </div>
+      </div>
+      
+      <div class="qa-item" id="q16" data-search-text="إذا سحبت رصيدي ثم سجلت من جديد، هل تحتسب الخدمة السابقة؟">
+        <div class="question">السؤال 16: إذا سحبت رصيدي ثم سجلت من جديد، هل تحتسب الخدمة السابقة؟</div>
+        <div class="answer">
+          <p><strong>الجواب:</strong> نعم، لكن هذه الفقرة بانتظار التعليمات الرسمية.</p>
+          <div class="actions">
+            <button class="action-btn copy-btn" data-qid="16">نسخ السؤال والجواب</button>
+            <a href="#" class="action-btn share-btn" data-qid="16">اضغط هنا للمشاركة كرابط</a>
+          </div>
+        </div>
+      </div>
+      
+      <div class="qa-item" id="q17" data-search-text="عندي خدمة قديمة بالضمان وحاليًا أعمل عملًا حرًا، هل يمكنني التقديم على الضمان الاختياري؟">
+        <div class="question">السؤال 17: عندي خدمة قديمة بالضمان وحاليًا أعمل عملًا حرًا، هل يمكنني التقديم على الضمان الاختياري؟</div>
+        <div class="answer">
+          <p><strong>الجواب:</strong> نعم، يحق لك التقديم إذا كنت ضمن الشروط، وتستمر بالدفع حتى تصل إلى سن التقاعد، ثم تقدم طلبًا لدمج الخدمة القديمة.</p>
+          <div class="actions">
+            <button class="action-btn copy-btn" data-qid="17">نسخ السؤال والجواب</button>
+            <a href="#" class="action-btn share-btn" data-qid="17">اضغط هنا للمشاركة كرابط</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="qa-item" id="q18" data-search-text="عمري أكثر من 50 وعندي خدمة لا تقل عن 3 سنوات، وقدمت والطلب قيد التدقيق؟">
+        <div class="question">السؤال 18: عمري أكثر من 50 وعندي خدمة لا تقل عن 3 سنوات، وقدمت والطلب قيد التدقيق؟</div>
+        <div class="answer">
+          <p><strong>الجواب:</strong> يجب مراجعة قسم تكنولوجيا المعلومات في بغداد مع تأييد خدمة، وبعدها يقبل طلبك. <strong>ملاحظة:</strong> الموظف يدفع توقيفات تقاعدية عن إضافة الخدمة الوظيفية، وتُقسط هذه التوقيفات.</p>
+          <div class="actions">
+            <button class="action-btn copy-btn" data-qid="18">نسخ السؤال والجواب</button>
+            <a href="#" class="action-btn share-btn" data-qid="18">اضغط هنا للمشاركة كرابط</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="qa-item" id="q19" data-search-text="عمري أكثر من 50 وعندي خدمة عسكرية تطوعية اكثر من 3 سنوات، هل أستطيع التقديم؟">
+        <div class="question">السؤال 19: عمري أكثر من 50 وعندي خدمة عسكرية تطوعية اكثر من 3 سنوات، هل أستطيع التقديم؟</div>
+        <div class="answer">
+          <p><strong>الجواب:</strong> لا، يحق لك التقديم.</p>
+          <div class="actions">
+            <button class="action-btn copy-btn" data-qid="19">نسخ السؤال والجواب</button>
+            <a href="#" class="action-btn share-btn" data-qid="19">اضغط هنا للمشاركة كرابط</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="qa-item" id="q20" data-search-text="عمري أكثر من 50 وعندي خدمة عسكرية إلزامية اكثر من 3 سنوات، هل أستطيع التقديم؟">
+        <div class="question">السؤال 20: عمري أكثر من 50 وعندي خدمة عسكرية إلزامية اكثر من 3 سنوات، هل أستطيع التقديم؟</div>
+        <div class="answer">
+          <p><strong>الجواب:</strong> لا يحق لك التقديم. <strong>الحل:</strong> تسجل بأي مشروع أو شركة أو مطعم لمدة 3 سنوات، وبعدها تستطيع الاشتراك بالضمان الاختياري. <strong>ملاحظة:</strong> عند إضافة الخدمة العسكرية تُحسب فروقات 13% من الأجر الشهري عن كل شهر. <strong>ملاحظة:</strong> فروقات إضافة الخدمة تقسط.</p>
+          <div class="actions">
+            <button class="action-btn copy-btn" data-qid="20">نسخ السؤال والجواب</button>
+            <a href="#" class="action-btn share-btn" data-qid="20">اضغط هنا للمشاركة كرابط</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="qa-item" id="q21" data-search-text="متى أستحق التقاعد؟">
+        <div class="question">السؤال 21: متى أستحق التقاعد؟</div>
+        <div class="answer">
+          <p><strong>الجواب:</strong></p>
+          <p><strong>⭕ الرجال</strong></p>
+          <ul>
+            <li>بعمر 63: خدمة 15 سنة.</li>
+            <li>بعمر 60–62: خدمة 20 سنة.</li>
+            <li>بعمر 50–59: خدمة 30 سنة.</li>
+          </ul>
+          <p>مثال علي اشترك بالضمان بعمر ال 27 يطلع تقاعد بعمر ال 57 تصير عنده خدمة 30 سنه.</p>
+          <p><strong>⭕ النساء</strong></p>
+          <ul>
+            <li>بعمر 58: خدمة 15 سنة.</li>
+            <li>بعمر 55–57: خدمة 20 سنة.</li>
+            <li>بعمر 50–54: خدمة 25 سنة.</li>
+          </ul>
+          <p>مثال زينب إشتركت بالضمان بعمر ال 28 تطلع تقاعد بعمر ال 53 تصير عدها خدمة 25.</p>
+          <div class="actions">
+            <button class="action-btn copy-btn" data-qid="21">نسخ السؤال والجواب</button>
+            <a href="#" class="action-btn share-btn" data-qid="21">اضغط هنا للمشاركة كرابط</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="qa-item" id="q22" data-search-text="هل يمكن شراء خدمة؟">
+        <div class="question">السؤال 22: هل يمكن شراء خدمة؟</div>
+        <div class="answer">
+          <p><strong>الجواب:</strong> نعم، بشرط:</p>
+          <ol>
+            <li>الحد الأعلى 5 سنوات.</li>
+            <li>تسدد 17% من متوسط الأجر لآخر 5 سنوات.</li>
+            <li>يكون الشراء لإكمال النقص الخدمة فقط بعد بلوغ العمر التقاعدي.</li>
+          </ol>
+          <p><strong>مثال ⭕ الرجل:</strong></p>
+          <ul>
+            <li>اذا العمر 63 وعندك خدمة من 10 الى 14 سنه يحق لك الشراء</li>
+            <li>اذا العمر 60 وعندك خدمة من 15 الى 19 سنه يحق لك الشراء</li>
+            <li>اذا العمر 50 وعندك خدمة من 25 الى 29 سنه يحق لك الشراء</li>
+          </ul>
+          <p><strong>⭕ النساء:</strong></p>
+          <ul>
+            <li>اذا العمر 58 وعندچ خدمة من ١٠ الى ١٤ سنه يحق لكي الشراء</li>
+            <li>اذا العمر ٥٥ وعندچ خدمة من ١٥ الى ١٩ يحق لكي الشراء</li>
+            <li>اذا العمر ٥٠ وعندچ خدمة من ٢٠ الى ٢٤ سنه يحق لكي الشراء</li>
+          </ul>
+          <p><strong>ملاحظة:</strong> أموال الشراء لا تُقسط.</p>
+          <div class="actions">
+            <button class="action-btn copy-btn" data-qid="22">نسخ السؤال والجواب</button>
+            <a href="#" class="action-btn share-btn" data-qid="22">اضغط هنا للمشاركة كرابط</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="qa-item" id="q23" data-search-text="عندي راتب رعاية، هل أستطيع التقديم على الضمان الاختياري؟">
+        <div class="question">السؤال 23: عندي راتب رعاية، هل أستطيع التقديم على الضمان الاختياري؟</div>
+        <div class="answer">
+          <p><strong>الجواب:</strong> لا يحق لك التقديم. إذا قدمت، يتوقف راتب الرعاية.</p>
+          <div class="actions">
+            <button class="action-btn copy-btn" data-qid="23">نسخ السؤال والجواب</button>
+            <a href="#" class="action-btn share-btn" data-qid="23">اضغط هنا للمشاركة كرابط</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="qa-item" id="q24" data-search-text="عندي راتب رعاية، هل يحق لزوجتي التقديم على الضمان الاختياري؟">
+        <div class="question">السؤال 24: عندي راتب رعاية، هل يحق لزوجتي التقديم على الضمان الاختياري؟</div>
+        <div class="answer">
+          <p><strong>الجواب:</strong> لا يحق لها التقديم.</p>
+          <div class="actions">
+            <button class="action-btn copy-btn" data-qid="24">نسخ السؤال والجواب</button>
+            <a href="#" class="action-btn share-btn" data-qid="24">اضغط هنا للمشاركة كرابط</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="qa-item" id="q25" data-search-text="عندي راتب رعاية، وابني عمره 18 سنة أو أكثر، هل يحق له التقديم؟">
+        <div class="question">السؤال 25: عندي راتب رعاية، وابني عمره 18 سنة أو أكثر، هل يحق له التقديم؟</div>
+        <div class="answer">
+          <p><strong>الجواب:</strong> نعم، يحق له التقديم.</p>
+          <div class="actions">
+            <button class="action-btn copy-btn" data-qid="25">نسخ السؤال والجواب</button>
+            <a href="#" class="action-btn share-btn" data-qid="25">اضغط هنا للمشاركة كرابط</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="qa-item" id="q26" data-search-text="عندي راتب معين متفرغ، هل أستطيع التسجيل في الضمان؟">
+        <div class="question">السؤال 26: عندي راتب "معين متفرغ"، هل أستطيع التسجيل في الضمان؟</div>
+        <div class="answer">
+          <p><strong>الجواب:</strong> لا يحق لك التقديم.</p>
+          <div class="actions">
+            <button class="action-btn copy-btn" data-qid="26">نسخ السؤال والجواب</button>
+            <a href="#" class="action-btn share-btn" data-qid="26">اضغط هنا للمشاركة كرابط</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="qa-item" id="q27" data-search-text="عندي حصة تقاعدية كـ وريث، هل أستطيع التقديم؟">
+        <div class="question">السؤال 27: عندي حصة تقاعدية كـ "وريث"، هل أستطيع التقديم؟</div>
+        <div class="answer">
+          <p><strong>الجواب:</strong> لا يحق لك التقديم، إلا في حال كنت من ذوي الشهداء.</p>
+          <div class="actions">
+            <button class="action-btn copy-btn" data-qid="27">نسخ السؤال والجواب</button>
+            <a href="#" class="action-btn share-btn" data-qid="27">اضغط هنا للمشاركة كرابط</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="qa-item" id="q28" data-search-text="هل يوجد استثناء في سن التقاعد للنساء؟">
+        <div class="question">السؤال 28: هل يوجد استثناء في سن التقاعد للنساء؟</div>
+        <div class="answer">
+          <p><strong>الجواب:</strong> نعم، بغض النظر عن العمر، وفق المادة (31):</p>
+          <ol>
+            <li>أن لا تقل مدة خدمتها المضمونة عن (15) سنة.</li>
+            <li>أن لا يقل عدد أطفالها عن (3) ولا يزيد عمر أي منهم على (15) سنة.</li>
+            <li>أن تنصرف لرعاية أطفالها.</li>
+          </ol>
+          <div class="actions">
+            <button class="action-btn copy-btn" data-qid="28">نسخ السؤال والجواب</button>
+            <a href="#" class="action-btn share-btn" data-qid="28">اضغط هنا للمشاركة كرابط</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="qa-item" id="q29" data-search-text="إذا اشتركت بالضمان الاختياري ودَفعت، ثم حصلت على تعيين حكومي، ما هو الإجراء؟">
+        <div class="question">السؤال 29: إذا اشتركت بالضمان الاختياري ودَفعت، ثم حصلت على تعيين حكومي، ما هو الإجراء؟</div>
+        <div class="answer">
+          <p><strong>الجواب:</strong></p>
+          <ol>
+            <li>يتوقف الدفع في الضمان الاختياري.</li>
+            <li>تبلغ منظومة الضمان بأنك حصلت على وظيفة حكومية.</li>
+            <li>تنتظر سنة بعد التعيين حتى تتمكن من إضافة الخدمة، وفق المادة (14/أ) من قانون الخدمة المدنية رقم 24 لسنة 1960.</li>
+          </ol>
+          <div class="actions">
+            <button class="action-btn copy-btn" data-qid="29">نسخ السؤال والجواب</button>
+            <a href="#" class="action-btn share-btn" data-qid="29">اضغط هنا للمشاركة كرابط</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="qa-item" id="q30" data-search-text="هل تحتسب خدمة الضمان الاختياري عند التعيين الحكومي؟">
+        <div class="question">السؤال 30: هل تحتسب خدمة الضمان الاختياري عند التعيين الحكومي؟</div>
+        <div class="answer">
+          <p><strong>الجواب:</strong> نعم، وفق المادة (71/ثانيًا): "تحتسب خدمة المشترك في ضمان التقاعد الاختياري عند انتقاله إلى دوائر الدولة والقطاع العام خدمةً لأغراض العلاوة والترفيع والتقاعد."</p>
+          <div class="actions">
+            <button class="action-btn copy-btn" data-qid="30">نسخ السؤال والجواب</button>
+            <a href="#" class="action-btn share-btn" data-qid="30">اضغط هنا للمشاركة كرابط</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="qa-item" id="q31" data-search-text="أنا مشترك بالضمان الاختياري، وتعينت في شركة لديها ضمان، ماذا أفعل؟">
+        <div class="question">السؤال 31: أنا مشترك بالضمان الاختياري، وتعينت في شركة لديها ضمان، ماذا أفعل؟</div>
+        <div class="answer">
+          <p><strong>الجواب:</strong></p>
+          <ol>
+            <li>توقف دفع الاشتراك.</li>
+            <li>تبلغ منظومة الضمان بذلك.</li>
+            <li>أثناء التعاقد مع الشركة، تذكر رقم الضمان الموجود في وصل الدفع.</li>
+            <li>الخدمة ستندمج إلكترونيًا ضمن التحول الرقمي للدائرة.</li>
+          </ol>
+          <div class="actions">
+            <button class="action-btn copy-btn" data-qid="31">نسخ السؤال والجواب</button>
+            <a href="#" class="action-btn share-btn" data-qid="31">اضغط هنا للمشاركة كرابط</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="qa-item" id="q32" data-search-text="أني مشترك بالضمان من 2024 وعليه غرامة تأخير لأن ما دفعت؟">
+        <div class="question">السؤال 32: أني مشترك بالضمان من 2024 وعليه غرامة تأخير لأن ما دفعت؟</div>
+        <div class="answer">
+          <p><strong>الجواب:</strong> تراجع دائرة الضمان / بغداد – قسم تكنولوجيا المعلومات، وتقدم طلب تغيير تاريخ الانتساب إلى 1/1/2025 حتى تُلغى الغرامة.</p>
+          <div class="actions">
+            <button class="action-btn copy-btn" data-qid="32">نسخ السؤال والجواب</button>
+            <a href="#" class="action-btn share-btn" data-qid="32">اضغط هنا للمشاركة كرابط</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="qa-item" id="q33" data-search-text="اذا ما ادفع اشتراك بالضمان شنو يصير">
+        <div class="question">السؤال 33: اذا ما ادفع اشتراك بالضمان شنو يصير</div>
+        <div class="answer">
+          <p><strong>الجواب:</strong> نسبة الاشتراك هي: 5% يدفعها المشترك. 15% تتحملها الدولة. إذا ما تسدد اشتراكاتك لحد نهاية السنة: تخسر مساهمة الدولة (15%). وتتحملها إنت. يعني يصير عليك 20% بدل 5%. مثال: إذا مشترك فئة أولى ← بدل ما تدفع 17,500 بالشهر، راح تدفع 70,000</p>
+          <div class="actions">
+            <button class="action-btn copy-btn" data-qid="33">نسخ السؤال والجواب</button>
+            <a href="#" class="action-btn share-btn" data-qid="33">اضغط هنا للمشاركة كرابط</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="qa-item" id="q34" data-search-text="زوجي /تي موظف/ة يصير اسجل بالضمان الاختياري">
+        <div class="question">السؤال 34: زوجي /تي موظف/ة يصير اسجل بالضمان الاختياري</div>
+        <div class="answer">
+          <p><strong>الجواب:</strong> نعم يصير.</p>
+          <div class="actions">
+            <button class="action-btn copy-btn" data-qid="34">نسخ السؤال والجواب</button>
+            <a href="#" class="action-btn share-btn" data-qid="34">اضغط هنا للمشاركة كرابط</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="qa-item" id="q35" data-search-text="هل الموظف الحكومي يگدر يشتري خدمة؟">
+        <div class="question">السؤال 35: هل الموظف الحكومي يگدر يشتري خدمة؟</div>
+        <div class="answer">
+          <p><strong>الجواب:</strong> لا.</p>
+          <div class="actions">
+            <button class="action-btn copy-btn" data-qid="35">نسخ السؤال والجواب</button>
+            <a href="#" class="action-btn share-btn" data-qid="35">اضغط هنا للمشاركة كرابط</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="qa-item" id="q36" data-search-text="اكو راتب 1.750.00 بالضمان الاختياري">
+        <div class="question">السؤال 36: اكو راتب 1.750.00 بالضمان الاختياري</div>
+        <div class="answer">
+          <p><strong>الجواب:</strong> حاليا لا.</p>
+          <div class="actions">
+            <button class="action-btn copy-btn" data-qid="36">نسخ السؤال والجواب</button>
+            <a href="#" class="action-btn share-btn" data-qid="36">اضغط هنا للمشاركة كرابط</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="qa-item" id="q37" data-search-text="اذا قمت بتسديد الاشتراك شهرين فقط، وتعرضت لحدث أدى الى وفاتي، هل يستحق ذووي راتب تقاعدي بغض النظر عن العمر والخدمة؟">
+        <div class="question">السؤال 37: اذا قمت بتسديد الاشتراك شهرين فقط، وتعرضت لحدث أدى الى وفاتي، هل يستحق ذووي راتب تقاعدي بغض النظر عن العمر والخدمة؟</div>
+        <div class="answer">
+          <p><strong>الجواب:</strong> نعم، حسب المادة (30/اولا).</p>
+          <div class="actions">
+            <button class="action-btn copy-btn" data-qid="37">نسخ السؤال والجواب</button>
+            <a href="#" class="action-btn share-btn" data-qid="37">اضغط هنا للمشاركة كرابط</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="qa-item" id="q38" data-search-text="اذا سددت (15) سنة وتركت التسديد، في حالة وفاتي هل ذويّ يستحقون راتب تقاعدي؟">
+        <div class="question">السؤال 38: اذا سددت (15) سنة وتركت التسديد، في حالة وفاتي هل ذويّ يستحقون راتب تقاعدي؟</div>
+        <div class="answer">
+          <p><strong>الجواب:</strong> نعم، حسب المادة (30/ثانيا).</p>
+          <div class="actions">
+            <button class="action-btn copy-btn" data-qid="38">نسخ السؤال والجواب</button>
+            <a href="#" class="action-btn share-btn" data-qid="38">اضغط هنا للمشاركة كرابط</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="qa-item" id="q39" data-search-text="اذا عندي خدمة (15) سنة، يصير اطلع تقاعد؟">
+        <div class="question">السؤال 39: اذا عندي خدمة (15) سنة، يصير اطلع تقاعد؟</div>
+        <div class="answer">
+          <p><strong>الجواب:</strong> نعم، في حال كان العمر: 63 سنة للرجل، 58 سنة للأنثى.</p>
+          <div class="actions">
+            <button class="action-btn copy-btn" data-qid="39">نسخ السؤال والجواب</button>
+            <a href="#" class="action-btn share-btn" data-qid="39">اضغط هنا للمشاركة كرابط</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="qa-item" id="q40" data-search-text="هل توجد هويات لمشتركين الضمان الاختياري؟">
+        <div class="question">السؤال 40: هل توجد هويات لمشتركين الضمان الاختياري؟</div>
+        <div class="answer">
+          <p><strong>الجواب:</strong> نعم، حسب المادة (26) من قانون الضمان، لكن لحد هذه اللحظة (تحديدًا 2025/8) لم يتم إصدار الهويات.</p>
+          <div class="actions">
+            <button class="action-btn copy-btn" data-qid="40">نسخ السؤال والجواب</button>
+            <a href="#" class="action-btn share-btn" data-qid="40">اضغط هنا للمشاركة كرابط</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="qa-item" id="q41" data-search-text="اني عامل قطاع خاص، شلون اعرف رقم الضمان مالتي؟">
+        <div class="question">السؤال 41: اني عامل قطاع خاص، شلون اعرف رقم الضمان مالتي؟</div>
+        <div class="answer">
+          <p><strong>الجواب:</strong> تقدّم استفسار إلى دائرة الضمان، ويُطلب منك: معلوماتك الشخصية، اسم آخر شركة عملت بها. رابط الخدمة: <a href="https://eservice.ur.gov.iq/index/new-service/10575" target="_blank">اضغط هنا</a></p>
+          <div class="actions">
+            <button class="action-btn copy-btn" data-qid="41">نسخ السؤال والجواب</button>
+            <a href="#" class="action-btn share-btn" data-qid="41">اضغط هنا للمشاركة كرابط</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="qa-item" id="q42" data-search-text="اني مسجل بالضمان الاختياري، أريد أعرف رقم الضمان مالتي؟">
+        <div class="question">السؤال 42: اني مسجل بالضمان الاختياري، أريد أعرف رقم الضمان مالتي؟</div>
+        <div class="answer">
+          <p><strong>الجواب:</strong> تگدر تعرفه من خلال وصل الدفع الذي يظهر بعد كل عملية دفع، حيث يحتوي على: رقم الضمان، اسمك، باقي التفاصيل.</p>
+          <div class="actions">
+            <button class="action-btn copy-btn" data-qid="42">نسخ السؤال والجواب</button>
+            <a href="#" class="action-btn share-btn" data-qid="42">اضغط هنا للمشاركة كرابط</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="qa-item" id="q43" data-search-text="اني عامل مضمون، أريد أعرف شكد خدمتي وشكد مسجل راتبي (الأجر) بالضمان؟">
+        <div class="question">السؤال 43: اني عامل مضمون، أريد أعرف شكد خدمتي وشكد مسجل راتبي (الأجر) بالضمان؟</div>
+        <div class="answer">
+          <p><strong>الجواب:</strong> حاليًا يتم ذلك عن طريق مراجعة دائرة الضمان – قسم المضمونين للتأكد من الخدمة. أما مستقبلًا فسيتم فتح نافذة خاصة بالعامل المضمون في منظومة الضمان لمتابعة التفاصيل مباشرة.</p>
+          <div class="actions">
+            <button class="action-btn copy-btn" data-qid="43">نسخ السؤال والجواب</button>
+            <a href="#" class="action-btn share-btn" data-qid="43">اضغط هنا للمشاركة كرابط</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="qa-item" id="q44" data-search-text="اذا الشركة ما مسجلتني بالضمان، شنو أسوي؟">
+        <div class="question">السؤال 44: اذا الشركة ما مسجلتني بالضمان، شنو أسوي؟</div>
+        <div class="answer">
+          <p><strong>الجواب:</strong> القانون وياك، تبلغ تفتيش الضمان أو تقدم شكوى بمحكمة العمل. وتكدر تراجع اتحاد نقابات العمال يساعدوك قانونيًا. المطلوب لإثبات حقك: عقد عمل (إذا موجود)، شهود من زملاءك، وصولات راتب أو أي مستمسك يثبت عملك. العقوبة على صاحب العمل (حسب المادة 92 أولاً من قانون الضمان الاجتماعي رقم 18 لسنة 2023): غرامة من 1,000,000 إلى 5,000,000 دينار. دفع كل الاشتراكات المتأخرة من تاريخ تعيينك. دفع تعويض إضافي يعادل 5 أضعاف الاشتراكات.</p>
+          <div class="actions">
+            <button class="action-btn copy-btn" data-qid="44">نسخ السؤال والجواب</button>
+            <a href="#" class="action-btn share-btn" data-qid="44">اضغط هنا للمشاركة كرابط</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="qa-item" id="q45" data-search-text="اني عندي خدمة بنقابة فلانية، أگدر أنقلها للضمان الاختياري؟">
+        <div class="question">السؤال 45: اني عندي خدمة بنقابة فلانية، أگدر أنقلها للضمان الاختياري؟</div>
+        <div class="answer">
+          <p><strong>الجواب:</strong> نعم، إذا كانت النقابة تمتلك صندوق وكنت دافع اشتراك، يتم إضافة الخدمة مع دفع نسبة 17% من الأشتراك حاليا (الاجر الحالي). مثال: إذا كان الأجر (350,000) دينار ← تدفع (59,500) دينار عن كل شهر عند الإضافة. <strong>ملاحظة:</strong> خدمة المحاماة لا تُضاف.</p>
+          <div class="actions">
+            <button class="action-btn copy-btn" data-qid="45">نسخ السؤال والجواب</button>
+            <a href="#" class="action-btn share-btn" data-qid="45">اضغط هنا للمشاركة كرابط</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="qa-item" id="q46" data-search-text="اني عامل مضمون بمشروع أو شركة، مشمول بالتأمين الصحي؟">
+        <div class="question">السؤال 46: اني عامل مضمون بمشروع أو شركة، مشمول بالتأمين الصحي؟</div>
+        <div class="answer">
+          <p><strong>الجواب:</strong> نعم، ويجب على صاحب المشروع مراجعة دائرة الضمان لاستلام هويات التأمين الصحي لجميع العمال.</p>
+          <div class="actions">
+            <button class="action-btn copy-btn" data-qid="46">نسخ السؤال والجواب</button>
+            <a href="#" class="action-btn share-btn" data-qid="46">اضغط هنا للمشاركة كرابط</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="qa-item" id="q47" data-search-text="اني مشترك بالضمان الاختياري، مشمول بالتأمين الصحي؟">
+        <div class="question">السؤال 47: اني مشترك بالضمان الاختياري، مشمول بالتأمين الصحي؟</div>
+        <div class="answer">
+          <p><strong>الجواب:</strong> حاليًا لا.</p>
+          <div class="actions">
+            <button class="action-btn copy-btn" data-qid="47">نسخ السؤال والجواب</button>
+            <a href="#" class="action-btn share-btn" data-qid="47">اضغط هنا للمشاركة كرابط</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="qa-item" id="q48" data-search-text="شلون أقدم شكوى إذا كنت عامل بالقطاع الخاص وما تم شمولي بالضمان ؟">
+        <div class="question">السؤال 48: شلون أقدم شكوى إذا كنت عامل بالقطاع الخاص وما تم شمولي بالضمان ؟</div>
+        <div class="answer">
+          <p><strong>الجواب:</strong> تقدر تستخدم خدمة "ضماني" الإلكترونية المقدمة من وزارة العمل والشؤون الاجتماعية / دائرة التقاعد والضمان الاجتماعي، وهي مخصصة لاستقبال شكاوى العمال، مع ضمان سرية بيانات المشتكي. <strong>الوثائق المطلوبة:</strong> هوية الأحوال المدنية أو البطاقة الوطنية (وجه وظهر)، هوية الشركة أو المشروع (وجه وظهر) إذا وجدت، عقد العمل إذا كان موجودًا. التقديم عن طريق بوابة أور الحكومة: <a href="https://eservice.ur.gov.iq/index/new-service/10314" target="_blank">اضغط هنا</a></p>
+          <div class="actions">
+            <button class="action-btn copy-btn" data-qid="48">نسخ السؤال والجواب</button>
+            <a href="#" class="action-btn share-btn" data-qid="48">اضغط هنا للمشاركة كرابط</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="qa-item" id="q49" data-search-text="شگد أعلى راتب ممكن أحصل عليه بالضمان الاختياري؟">
+        <div class="question">السؤال 49: شگد أعلى راتب ممكن أحصل عليه بالضمان الاختياري؟</div>
+        <div class="answer">
+          <p><strong>الجواب:</strong> حاليًا 1,400,000 دينار، بشروط: وجود خدمة 32 سنة (أي 384 شهر خدمة مسدد اشتراك)، متوسط الأجر لآخر 5 سنوات يكون 1,750,000 دينار (الفئة 15).</p>
+          <div class="actions">
+            <button class="action-btn copy-btn" data-qid="49">نسخ السؤال والجواب</button>
+            <a href="#" class="action-btn share-btn" data-qid="49">اضغط هنا للمشاركة كرابط</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="qa-item" id="q50" data-search-text="اني عايش خارج العراق، أگدر أقدم على الضمان؟">
+        <div class="question">السؤال 50: اني عايش خارج العراق، أگدر أقدم على الضمان؟</div>
+        <div class="answer">
+          <p><strong>الجواب:</strong> نعم.</p>
+          <div class="actions">
+            <button class="action-btn copy-btn" data-qid="50">نسخ السؤال والجواب</button>
+            <a href="#" class="action-btn share-btn" data-qid="50">اضغط هنا للمشاركة كرابط</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="qa-item" id="q51" data-search-text="اذا اشتركت بأعلى فئة ودفعت أعلى مبلغ، شگد يصير راتبي؟">
+        <div class="question">السؤال 51: اذا اشتركت بأعلى فئة ودفعت أعلى مبلغ، شگد يصير راتبي؟</div>
+        <div class="answer">
+          <p><strong>الجواب:</strong> الراتب يعتمد على عدد أشهر الخدمة والأجر، وفق المادة 35.</p>
+          <div class="actions">
+            <button class="action-btn copy-btn" data-qid="51">نسخ السؤال والجواب</button>
+            <a href="#" class="action-btn share-btn" data-qid="51">اضغط هنا للمشاركة كرابط</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="qa-item" id="q52" data-search-text="شلون أگدر أدفع الاشتراك في الضمان الاختياري؟">
+        <div class="question">السؤال 52: شلون أگدر أدفع الاشتراك في الضمان الاختياري؟</div>
+        <div class="answer">
+          <p><strong>الجواب:</strong> عن طريق حسابك الشخصي في المنظومة باستخدام بطاقات الدفع الإلكتروني.</p>
+          <div class="actions">
+            <button class="action-btn copy-btn" data-qid="52">نسخ السؤال والجواب</button>
+            <a href="#" class="action-btn share-btn" data-qid="52">اضغط هنا للمشاركة كرابط</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="qa-item" id="q53" data-search-text="اني موظف في القطاع الخاص، شگد أدفع اشتراك للضمان؟">
+        <div class="question">السؤال 53: اني موظف في القطاع الخاص، شگد أدفع اشتراك للضمان؟</div>
+        <div class="answer">
+          <p><strong>الجواب:</strong> الاشتراك موزع كالتالي: 5% من راتبك المسجل بالضمان ← يدفعها الموظف. 12% يتحملها رب العمل. 8% مساهمة الدولة. مثال: إذا كان راتبك المسجل بالضمان 350,000 دينار: 5% ← 17,500 دينار تدفعها أنت. 12% ← 42,000 دينار يدفعها رب العمل.</p>
+          <div class="actions">
+            <button class="action-btn copy-btn" data-qid="53">نسخ السؤال والجواب</button>
+            <a href="#" class="action-btn share-btn" data-qid="53">اضغط هنا للمشاركة كرابط</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="qa-item" id="q54" data-search-text="ما هو أكبر عمر لتسجيل في الضمان الاختياري؟">
+        <div class="question">السؤال 54: ما هو أكبر عمر لتسجيل في الضمان الاختياري؟</div>
+        <div class="answer">
+          <p><strong>الجواب:</strong> العمر القياسي هو 50 سنة، لكن العمر مفتوح إذا كان لديك خدمة لا تقل عن 3 سنوات مضمونة أو حكومية.</p>
+          <div class="actions">
+            <button class="action-btn copy-btn" data-qid="54">نسخ السؤال والجواب</button>
+            <a href="#" class="action-btn share-btn" data-qid="54">اضغط هنا للمشاركة كرابط</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="qa-item" id="q55" data-search-text="السلام عليكم، كنت أعمل في شركة قطاع خاص وكانوا يقطعون مبالغ الضمان الاجتماعي وحاليًا أنا موظف حكومي رسمي. هل أستطيع إضافة خدمتي في القطاع الخاص إلى وظيفتي الحالية؟">
+        <div class="question">السؤال 55: السلام عليكم، كنت أعمل في شركة قطاع خاص وكانوا يقطعون مبالغ الضمان الاجتماعي وحاليًا أنا موظف حكومي رسمي. هل أستطيع إضافة خدمتي في القطاع الخاص إلى وظيفتي الحالية؟</div>
+        <div class="answer">
+          <p><strong>الجواب:</strong> نعم، تضاف الخدمة المضمونة في القطاع الخاص إلى الخدمة الوظيفية.</p>
+          <div class="actions">
+            <button class="action-btn copy-btn" data-qid="55">نسخ السؤال والجواب</button>
+            <a href="#" class="action-btn share-btn" data-qid="55">اضغط هنا للمشاركة كرابط</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="qa-item" id="q56" data-search-text="اني امرأة، عمري 40 سنة، عندي خدمة 16 سنة ولدي 3 أطفال أعمارهم أقل من 15 سنة، هل يحق لي الإحالة إلى التقاعد؟">
+        <div class="question">السؤال 56: اني امرأة، عمري 40 سنة، عندي خدمة 16 سنة ولدي 3 أطفال أعمارهم أقل من 15 سنة، هل يحق لي الإحالة إلى التقاعد؟</div>
+        <div class="answer">
+          <p><strong>الجواب:</strong> نعم، حسب المادة 31.</p>
+          <div class="actions">
+            <button class="action-btn copy-btn" data-qid="56">نسخ السؤال والجواب</button>
+            <a href="#" class="action-btn share-btn" data-qid="56">اضغط هنا للمشاركة كرابط</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="qa-item" id="q57" data-search-text="عمري 25 سنة، إذا أكملت 15 سنة دفع من أخلص، هل يصير لي تقاعد، أو لازم أكون عمر 50 سنة؟">
+        <div class="question">السؤال 57: عمري 25 سنة، إذا أكملت 15 سنة دفع من أخلص، هل يصير لي تقاعد، أو لازم أكون عمر 50 سنة؟</div>
+        <div class="answer">
+          <p><strong>الجواب:</strong> يحق لك التقاعد بعد إكمال 30 سنة خدمة فيصبح عمرك 55 سنة، أو يمكن التقاعد بعمر 50 سنة إذا اشتريت 5 سنوات خدمة إضافية. للرجال.</p>
+          <div class="actions">
+            <button class="action-btn copy-btn" data-qid="57">نسخ السؤال والجواب</button>
+            <a href="#" class="action-btn share-btn" data-qid="57">اضغط هنا للمشاركة كرابط</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="qa-item" id="q58" data-search-text="اني مشترك بالضمان فئة 5 وأريد اغير الفئة وأنزلها، شلون أصير؟">
+        <div class="question">السؤال 58: اني مشترك بالضمان فئة 5 وأريد اغير الفئة وأنزلها، شلون أصير؟</div>
+        <div class="answer">
+          <p><strong>الجواب:</strong> إذا لم تقم بتسديد الاشتراك، يحق لك تغيير فئة الاشتراك لأي فئة ترغب بها. أما إذا كنت مسدد الاشتراك، يحق لك تغييرها إلى الفئة التالية (6) كل 12 شهرًا.</p>
+          <div class="actions">
+            <button class="action-btn copy-btn" data-qid="58">نسخ السؤال والجواب</button>
+            <a href="#" class="action-btn share-btn" data-qid="58">اضغط هنا للمشاركة كرابط</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="qa-item" id="q59" data-search-text="اني مشترك بالضمان الاختياري، يصير أدفع الاشتراك مقدماً؟">
+        <div class="question">السؤال 59: اني مشترك بالضمان الاختياري، يصير أدفع الاشتراك مقدماً؟</div>
+        <div class="answer">
+          <p><strong>الجواب:</strong> نعم، يحق لك دفع الاشتراك إلى نهاية السنة مقدماً.</p>
+          <div class="actions">
+            <button class="action-btn copy-btn" data-qid="59">نسخ السؤال والجواب</button>
+            <a href="#" class="action-btn share-btn" data-qid="59">اضغط هنا للمشاركة كرابط</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="qa-item" id="q60" data-search-text="كيفية حساب الراتب التقاعدي لمشتركي الضمان الاختياري؟">
+        <div class="question">السؤال 60: كيفية حساب الراتب التقاعدي لمشتركي الضمان الاختياري؟</div>
+        <div class="answer">
+          <p><strong>الجواب:</strong> يتم حساب الراتب التقاعدي حسب المادة (35) من قانون التقاعد والضمان الاجتماعي، بالمعادلة: الراتب التقاعدي = (2.5% × متوسط الأجر الشهري لآخر 5 سنوات × عدد أشهر الخدمة المضمونة) ÷ 12. الحد الأدنى للراتب التقاعدي 350,000 دينار حاليا. بدل المعادلة المزعجة، جهزتلك رابط مفيد يساعدك تحسب الراتب بشكل مباشر: <a href="https://msndbw.github.io/Damen/" target="_blank">اضغط هنا</a></p>
+          <div class="actions">
+            <button class="action-btn copy-btn" data-qid="60">نسخ السؤال والجواب</button>
+            <a href="#" class="action-btn share-btn" data-qid="60">اضغط هنا للمشاركة كرابط</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="qa-item" id="q61" data-search-text="أنا مشترك فئة ٣، هل يصير أصعد مباشرة إلى الفئة ١٠ أو الفئة ١٥؟">
+        <div class="question">السؤال 61: أنا مشترك فئة ٣، هل يصير أصعد مباشرة إلى الفئة ١٠ أو الفئة ١٥؟</div>
+        <div class="answer">
+          <p><strong>الجواب:</strong> يحق لك تغيير الفئة كل ١٢ شهر، ويكون التغير بالتدرج من الفئة الأولى إلى الثانية، وهكذا بالتسلسل. لا يجوز الصعود مباشرة من الفئة الأولى إلى الفئة الخامسة أو أي فئة أعلى دون المرور بالفئات الوسيطة.</p>
+          <div class="actions">
+            <button class="action-btn copy-btn" data-qid="61">نسخ السؤال والجواب</button>
+            <a href="#" class="action-btn share-btn" data-qid="61">اضغط هنا للمشاركة كرابط</a>
+          </div>
+        </div>
+      </div>
+      
+      </div>
+
+    <div class="note-section">
+      <p>للمزيد من المعلومات، تفضل بالانضمام إلى المجموعات:</p>
+      <p>المجموعة الأولى: <a href="https://www.facebook.com/groups/569095333771193/?ref=share&mibextid=NSMWBT" target="_blank">اضغط هنا</a></p>
+      <p>المجموعة الثانية: <a href="https://www.facebook.com/groups/1415941779289697/?ref=share&mibextid=NSMWBT" target="_blank">اضغط هنا</a></p>
+    </div>
+
+    
+    <div id="visitCounter">
+      <p>عدد الزيارات:</p>
+      <div id="counterContainer">
+        <a href="https://www.hitwebcounter.com/" target="_blank">
+        <img src="https://hitwebcounter.com/counter/counter.php?page=21442084&style=0037&nbdigits=1&type=page&initCount=0" title="Counters" Alt="Counters" border="0" /></a>
+        </div>
+    </div>
+    </div>
+
+  <script>
+    const searchInput = document.getElementById('searchInput');
+    const qaItems = document.querySelectorAll('.qa-item');
+    const copyButtons = document.querySelectorAll('.copy-btn');
+    const shareButtons = document.querySelectorAll('.share-btn');
+
+    // 1. وظيفة البحث
+    function filterQuestions() {
+      const searchTerm = searchInput.value.toLowerCase().trim();
+      
+      qaItems.forEach(item => {
+        const searchText = item.getAttribute('data-search-text').toLowerCase();
+        
+        if (searchText.includes(searchTerm)) {
+          item.classList.remove('hidden');
+        } else {
+          item.classList.add('hidden');
+        }
+      });
+    }
+
+    // 2. وظيفة الربط العميق (Deeplinking) والتمييز
+    function checkHashAndScroll() {
+        const hash = window.location.hash;
+        if (hash) {
+            const targetElement = document.querySelector(hash);
+            qaItems.forEach(item => item.classList.remove('highlight')); // إزالة التمييز السابق
+            if (targetElement) {
+                // التأكد من أن السؤال ظاهر (إذا كان البحث فعّالاً)
+                targetElement.classList.remove('hidden'); 
+                
+                // إضافة تمييز (Highlight)
+                targetElement.classList.add('highlight');
+                
+                // تمرير الشاشة إلى السؤال
+                targetElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+    }
+    
+    // 3. وظيفة النسخ
+    copyButtons.forEach(button => {
+        button.addEventListener('click', async () => {
+            const qid = button.getAttribute('data-qid');
+            const item = document.getElementById(`q${qid}`);
+            const qText = item.querySelector('.question').textContent.trim();
+            const aText = item.querySelector('.answer').textContent.trim().replace(/\s*نسخ السؤال والجواب\s*اضغط هنا للمشاركة كرابط\s*/, '').replace(/اضغط هنا/g, '(الرابط في الأصل)'); // تنظيف النص من أزرار الإجراءات والروابط
+            
+            const contentToCopy = `${qText}\n\n${aText}`;
+            
+            try {
+                await navigator.clipboard.writeText(contentToCopy);
+                button.textContent = 'تم النسخ ✅';
+            } catch (err) {
+                console.error('فشل النسخ:', err);
+                button.textContent = 'خطأ في النسخ ❌';
+            }
+            // إعادة النص بعد ثانيتين
+            setTimeout(() => {
+                button.textContent = 'نسخ السؤال والجواب';
+            }, 2000);
+        });
+    });
+
+    // 4. وظيفة المشاركة (رابط عميق)
+    shareButtons.forEach(button => {
+        const qid = button.getAttribute('data-qid');
+        // إنشاء رابط يحتوي على الـ hash الخاص بالسؤال
+        button.href = `#q${qid}`; 
+        
+        button.addEventListener('click', (e) => {
+            // نسخ الرابط إلى الحافظة عند الضغط على زر المشاركة
+            const fullLink = window.location.href.split('#')[0] + button.getAttribute('href');
+            
+            navigator.clipboard.writeText(fullLink)
+                .then(() => {
+                    button.textContent = 'تم نسخ الرابط ✅';
+                })
+                .catch(err => {
+                    console.error('فشل نسخ رابط المشاركة:', err);
+                    button.textContent = 'خطأ في النسخ ❌';
+                });
+
+            // إيقاف الإجراء الافتراضي لتمكين نسخ الرابط أولاً
+            e.preventDefault(); 
+            
+            // إعادة النص بعد ثانيتين
+            setTimeout(() => {
+                button.textContent = 'اضغط هنا للمشاركة كرابط';
+            }, 2000);
+        });
+    });
+
+    // ربط البحث بحدث الإدخال
+    searchInput.addEventListener('input', filterQuestions);
+
+    // تفعيل الربط العميق عند تحميل الصفحة
+    window.addEventListener('load', checkHashAndScroll);
+  </script>
+</body>
+</html>
